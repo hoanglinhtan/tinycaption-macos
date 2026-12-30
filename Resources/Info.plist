@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>vi</string>
+    <key>CFBundleDisplayName</key>
+    <string>TinyCaption</string>
+    <key>CFBundleExecutable</key>
+    <string>TinyCaption</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.local.tinycaption.macos</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>TinyCaption</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>TinyCaption sử dụng Microphone để hiển thị phụ đề trực tiếp lời nói của bạn trong cuộc họp (xử lý 100% offline trên máy).</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>TinyCaption sử dụng quyền Screen &amp; System Audio Recording để bắt âm thanh cuộc họp phát ra trên máy (xử lý 100% offline trên máy).</string>
+</dict>
+</plist>

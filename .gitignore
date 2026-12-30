@@ -1,0 +1,12 @@
+# Build artifacts & bundles
+TinyCaption.app/
+build/
+dist/
+tinyasr-src/
+Resources/models/
+Resources/AppIcon.icns
+*.dmg
+*.zip
+
+# macOS
+.DS_Store
