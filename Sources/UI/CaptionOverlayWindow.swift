@@ -40,6 +40,7 @@ final class CaptionPanelController: NSObject, NSWindowDelegate {
         super.init()
 
         panel.delegate = self
+        panel.appearance = NSAppearance(named: .darkAqua)
         panel.isFloatingPanel = true
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]

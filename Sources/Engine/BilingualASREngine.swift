@@ -291,6 +291,20 @@ final class BilingualASREngine: ObservableObject {
         }
     }
 
+    func flushSource(_ source: AudioSourceKind) {
+        queue.async { [weak self] in
+            guard let self = self, self.isReady else { return }
+            let stream = (source == .meeting) ? self.meetingStream : self.micStream
+            self.flushAndCommitPending(stream: stream)
+            stream.utterancePCM.removeAll(keepingCapacity: true)
+            stream.lidRollingPCM.removeAll(keepingCapacity: true)
+            stream.recentCommittedPCM.removeAll(keepingCapacity: true)
+            stream.recentCommittedEntryID = nil
+            self.recreateSession(for: stream, lang: self.targetLanguageForNewSession(preferredAutoLang: "en"))
+            self.publishLiveState(for: stream)
+        }
+    }
+
     func flushAllStreams() {
         queue.async { [weak self] in
             guard let self = self, self.isReady else { return }

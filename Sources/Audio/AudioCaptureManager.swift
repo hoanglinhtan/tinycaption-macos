@@ -72,12 +72,14 @@ final class AudioCaptureManager: NSObject, ObservableObject {
             if !meetingAudioActive { startSystemAudio() }
         } else {
             if meetingAudioActive || scStream != nil { stopSystemAudio() }
+            asrEngine.flushSource(.meeting)
         }
 
         if listening && wantMic {
             if !micAudioActive { startMicAudio() }
         } else {
             if micAudioActive || avEngine != nil { stopMicAudio() }
+            asrEngine.flushSource(.mic)
         }
 
         if !listening {
