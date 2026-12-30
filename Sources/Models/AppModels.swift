@@ -168,7 +168,15 @@ final class AppSettings: ObservableObject {
         self.customX = d.object(forKey: "customX") as? Double ?? 200
         self.customY = d.object(forKey: "customY") as? Double ?? 100
         self.overlayWidth = min(max(d.object(forKey: "overlayWidth") as? Double ?? 840, 460), 1500)
-        self.overlayHeight = min(max(d.object(forKey: "overlayHeight") as? Double ?? 175, 110), 480)
+        var savedHeight = min(max(d.object(forKey: "overlayHeight") as? Double ?? 175, 110), 480)
+        if !d.bool(forKey: "layoutFixV2Applied") {
+            d.set(true, forKey: "layoutFixV2Applied")
+            if savedHeight > 240 {
+                savedHeight = 175
+                d.set(175.0, forKey: "overlayHeight")
+            }
+        }
+        self.overlayHeight = savedHeight
         self.fontSize = min(max(d.object(forKey: "fontSize") as? Double ?? 20, 13), 36)
         self.backgroundOpacity = min(max(d.object(forKey: "backgroundOpacity") as? Double ?? 0.84, 0.25), 0.98)
         let lines = d.object(forKey: "maxVisibleLines") as? Int ?? 3

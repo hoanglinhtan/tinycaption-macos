@@ -12,6 +12,7 @@ final class CaptionPanelController: NSObject, NSWindowDelegate {
     private let settings: AppSettings
     private var cancellables = Set<AnyCancellable>()
     private var isApplyingProgrammaticFrame = false
+    private var isUserLiveResizing = false
 
     init(
         settings: AppSettings,
@@ -62,7 +63,9 @@ final class CaptionPanelController: NSObject, NSWindowDelegate {
         )
 
         let hosting = NSHostingView(rootView: rootView)
-        hosting.frame = initialRect
+        // Prevent SwiftUI content changes during live caption streaming from ever resizing the NSPanel!
+        hosting.sizingOptions = []
+        hosting.frame = NSRect(origin: .zero, size: initialRect.size)
         hosting.autoresizingMask = [.width, .height]
         panel.contentView = hosting
 
@@ -199,8 +202,23 @@ final class CaptionPanelController: NSObject, NSWindowDelegate {
 
     // MARK: - NSWindowDelegate
 
+    func windowWillStartLiveResize(_ notification: Notification) {
+        isUserLiveResizing = true
+    }
+
+    func windowDidEndLiveResize(_ notification: Notification) {
+        isUserLiveResizing = false
+        let f = panel.frame
+        isApplyingProgrammaticFrame = true
+        settings.overlayWidth = Double(f.size.width)
+        settings.overlayHeight = Double(f.size.height)
+        settings.customX = Double(f.origin.x)
+        settings.customY = Double(f.origin.y)
+        isApplyingProgrammaticFrame = false
+    }
+
     func windowDidMove(_ notification: Notification) {
-        guard !isApplyingProgrammaticFrame else { return }
+        guard !isApplyingProgrammaticFrame, !isUserLiveResizing else { return }
         let f = panel.frame
         settings.customX = Double(f.origin.x)
         settings.customY = Double(f.origin.y)
@@ -210,7 +228,9 @@ final class CaptionPanelController: NSObject, NSWindowDelegate {
     }
 
     func windowDidResize(_ notification: Notification) {
-        guard !isApplyingProgrammaticFrame else { return }
+        // Only record size changes initiated by explicit user mouse live-resizing,
+        // never from internal layout passes.
+        guard !isApplyingProgrammaticFrame, isUserLiveResizing || panel.inLiveResize else { return }
         let f = panel.frame
         isApplyingProgrammaticFrame = true
         settings.overlayWidth = Double(f.size.width)

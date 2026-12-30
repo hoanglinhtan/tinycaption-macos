@@ -3,7 +3,7 @@
 Ứng dụng macOS Native (`.app`, **Universal Binary cho cả Apple Silicon M1/M2/M3/M4 và Intel**) tạo phụ đề trực tiếp (Live Caption) **100% offline** cho các cuộc họp (Zoom, Google Meet, Microsoft Teams, Slack…) sử dụng nhân nhận dạng siêu nhẹ [`tinyasr`](https://github.com/dkaraush/tinyasr) (INT4 SIMD + Silero VAD + `tinylid`).
 
 ## Tải bản cài đặt sẵn (Release `.dmg`)
-Vào mục **[Releases](../../releases)** để tải file `TinyCaption-1.0.0-macOS-Universal.dmg` (đã đóng gói sẵn toàn bộ model Tiếng Anh + Tiếng Việt offline bên trong):
+Vào mục **[Releases](../../releases)** để tải file `TinyCaption-1.0.1-macOS-Universal.dmg` (đã đóng gói sẵn toàn bộ model Tiếng Anh + Tiếng Việt offline bên trong):
 
 1. Mở file `.dmg` và kéo **`TinyCaption.app`** vào thư mục **`Applications`**.
 2. **Khi cài trên máy Mac khác** (tải qua trình duyệt), chạy lệnh sau trong Terminal một lần duy nhất để bỏ cờ kiểm dịch Gatekeeper trước khi mở:

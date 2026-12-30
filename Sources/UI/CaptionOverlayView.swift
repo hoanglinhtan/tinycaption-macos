@@ -345,56 +345,83 @@ struct CaptionOverlayView: View {
         }
     }
 
-    private var captionLinesBody: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if recentCommittedEntries.isEmpty && orderedLiveLines.isEmpty {
-                HStack(spacing: 8) {
-                    Text(
-                        !engine.isReady
-                            ? engine.statusMessage
-                            : (settings.isListening
-                                ? "Đang lắng nghe cuộc họp (Tiếng Anh ★ & Tiếng Việt)… Kéo khung này đến vị trí bất kỳ hoặc chọn nút Vị trí."
-                                : "Đang tạm dừng nhận dạng. Bấm Live để tiếp tục.")
-                    )
-                    .font(.system(size: max(14, settings.fontSize * 0.82), weight: .medium))
-                    .foregroundColor(.white.opacity(0.55))
-                    .lineLimit(2)
-                }
-                .padding(.top, 4)
-            } else {
-                ForEach(recentCommittedEntries) { entry in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        SpeakerTagBadge(source: entry.source, language: entry.language, fontSize: settings.fontSize)
-                        Text(entry.text)
-                            .font(.system(size: settings.fontSize, weight: .medium))
-                            .foregroundColor(.white.opacity(0.94))
-                            .shadow(color: .black.opacity(0.55), radius: 2, x: 0, y: 1)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+    private var liveScrollSignature: String {
+        let c = engine.transcriptEntries.count
+        let lastID = engine.transcriptEntries.last?.id.uuidString ?? ""
+        let mOpen = engine.meetingLiveLine?.partialOpen ?? ""
+        let mTail = engine.meetingLiveLine?.partialTail ?? ""
+        let uOpen = engine.micLiveLine?.partialOpen ?? ""
+        let uTail = engine.micLiveLine?.partialTail ?? ""
+        return "\(c)|\(lastID)|\(mOpen.count)|\(mTail.count)|\(uOpen.count)|\(uTail.count)"
+    }
 
-                ForEach(orderedLiveLines) { live in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        SpeakerTagBadge(source: live.source, language: live.language, fontSize: settings.fontSize)
-                        (
-                            Text(live.partialOpen)
-                                .font(.system(size: settings.fontSize, weight: .semibold))
-                                .foregroundColor(Color(red: 1.0, green: 0.96, blue: 0.78))
-                            +
-                            Text(live.partialTail.isEmpty ? "" : (live.partialOpen.isEmpty ? live.partialTail : " " + live.partialTail))
-                                .font(.system(size: settings.fontSize, weight: .regular))
-                                .foregroundColor(.white.opacity(0.58))
-                            +
-                            Text(" ▍")
-                                .font(.system(size: settings.fontSize * 0.82, weight: .bold))
-                                .foregroundColor(.green.opacity(0.85))
-                        )
-                        .shadow(color: .black.opacity(0.55), radius: 2, x: 0, y: 1)
-                        .fixedSize(horizontal: false, vertical: true)
+    private var captionLinesBody: some View {
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if recentCommittedEntries.isEmpty && orderedLiveLines.isEmpty {
+                            HStack(spacing: 8) {
+                                Text(
+                                    !engine.isReady
+                                        ? engine.statusMessage
+                                        : (settings.isListening
+                                            ? "Đang lắng nghe cuộc họp (Tiếng Anh ★ & Tiếng Việt)… Kéo khung này đến vị trí bất kỳ hoặc chọn nút Vị trí."
+                                            : "Đang tạm dừng nhận dạng. Bấm Live để tiếp tục.")
+                                )
+                                .font(.system(size: max(14, settings.fontSize * 0.82), weight: .medium))
+                                .foregroundColor(.white.opacity(0.55))
+                                .lineLimit(2)
+                            }
+                            .padding(.top, 4)
+                        } else {
+                            ForEach(recentCommittedEntries) { entry in
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    SpeakerTagBadge(source: entry.source, language: entry.language, fontSize: settings.fontSize)
+                                    Text(entry.text)
+                                        .font(.system(size: settings.fontSize, weight: .medium))
+                                        .foregroundColor(.white.opacity(0.94))
+                                        .shadow(color: .black.opacity(0.55), radius: 2, x: 0, y: 1)
+                                        .multilineTextAlignment(.leading)
+                                }
+                                .frame(maxWidth: max(120, geo.size.width - 4), alignment: .leading)
+                            }
+
+                            ForEach(orderedLiveLines) { live in
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    SpeakerTagBadge(source: live.source, language: live.language, fontSize: settings.fontSize)
+                                    (
+                                        Text(live.partialOpen)
+                                            .font(.system(size: settings.fontSize, weight: .semibold))
+                                            .foregroundColor(Color(red: 1.0, green: 0.96, blue: 0.78))
+                                        +
+                                        Text(live.partialTail.isEmpty ? "" : (live.partialOpen.isEmpty ? live.partialTail : " " + live.partialTail))
+                                            .font(.system(size: settings.fontSize, weight: .regular))
+                                            .foregroundColor(.white.opacity(0.58))
+                                        +
+                                        Text(" ▍")
+                                            .font(.system(size: settings.fontSize * 0.82, weight: .bold))
+                                            .foregroundColor(.green.opacity(0.85))
+                                    )
+                                    .shadow(color: .black.opacity(0.55), radius: 2, x: 0, y: 1)
+                                    .multilineTextAlignment(.leading)
+                                }
+                                .frame(maxWidth: max(120, geo.size.width - 4), alignment: .leading)
+                            }
+                        }
+
+                        Color.clear
+                            .frame(height: 1)
+                            .id("caption-bottom-anchor")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .onChange(of: liveScrollSignature) { _ in
+                    proxy.scrollTo("caption-bottom-anchor", anchor: .bottom)
                 }
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
     }
 }
