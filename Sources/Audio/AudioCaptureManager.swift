@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import ScreenCaptureKit
 import CoreMedia
+import CoreGraphics
 import Combine
 
 final class AudioCaptureManager: NSObject, ObservableObject {
@@ -18,6 +19,7 @@ final class AudioCaptureManager: NSObject, ObservableObject {
 
     // ScreenCaptureKit state (System / Meeting audio)
     private var scStream: SCStream? = nil
+    private var isStartingSystemAudio: Bool = false
     private let scAudioQueue = DispatchQueue(label: "com.tinycaption.audio.sck", qos: .userInteractive)
 
     // AVAudioEngine state (Microphone audio)
@@ -40,6 +42,7 @@ final class AudioCaptureManager: NSObject, ObservableObject {
             settings.$captureMeetingAudio,
             settings.$captureMicAudio
         )
+        .dropFirst()
         .debounce(for: .milliseconds(120), scheduler: RunLoop.main)
         .sink { [weak self] listening, wantMeeting, wantMic in
             guard let self = self, self.hasStartedCapture else { return }
@@ -84,19 +87,35 @@ final class AudioCaptureManager: NSObject, ObservableObject {
 
     // MARK: - System Audio (ScreenCaptureKit)
 
-    private func startSystemAudio() {
-        guard scStream == nil else { return }
+    func requestScreenAudioPermissionAndRetry() {
+        _ = CGRequestScreenCaptureAccess()
+        startSystemAudio(allowPrompt: true)
+    }
+
+    private func startSystemAudio(allowPrompt: Bool = false) {
+        guard scStream == nil, !isStartingSystemAudio else { return }
+
+        // Silent preflight check so we never spam macOS TCC dialogs on launch if permission isn't active yet
+        if !allowPrompt && !CGPreflightScreenCaptureAccess() {
+            meetingAudioActive = false
+            warningMessage = "Chưa có quyền Screen Recording cho phiên bản hiện tại. Bấm \"Cấp quyền\" (hoặc tắt rồi bật lại công tắc TinyCaption trong Privacy & Security → Screen Recording, sau đó mở lại app)."
+            return
+        }
+
+        isStartingSystemAudio = true
         SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: false) { [weak self] content, error in
             guard let self = self else { return }
             if let error = error {
                 DispatchQueue.main.async {
+                    self.isStartingSystemAudio = false
                     self.meetingAudioActive = false
-                    self.warningMessage = "Cần cấp quyền Screen Recording trong System Settings → Privacy & Security để bắt âm thanh cuộc họp. (\(error.localizedDescription))"
+                    self.warningMessage = "Cần bật quyền Screen Recording cho TinyCaption trong System Settings → Privacy & Security (nếu đã bật từ bản cũ, hãy tắt đi bật lại 1 lần rồi mở lại app). (\(error.localizedDescription))"
                 }
                 return
             }
             guard let display = content?.displays.first else {
                 DispatchQueue.main.async {
+                    self.isStartingSystemAudio = false
                     self.meetingAudioActive = false
                     self.warningMessage = "Không tìm thấy màn hình để bắt âm thanh hệ thống."
                 }
@@ -122,6 +141,7 @@ final class AudioCaptureManager: NSObject, ObservableObject {
                 try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: self.scAudioQueue)
             } catch {
                 DispatchQueue.main.async {
+                    self.isStartingSystemAudio = false
                     self.warningMessage = "Lỗi khởi tạo luồng âm thanh hệ thống: \(error.localizedDescription)"
                 }
                 return
@@ -131,12 +151,14 @@ final class AudioCaptureManager: NSObject, ObservableObject {
             stream.startCapture { [weak self] startErr in
                 DispatchQueue.main.async {
                     guard let self = self else { return }
+                    self.isStartingSystemAudio = false
                     if let startErr = startErr {
                         self.scStream = nil
                         self.meetingAudioActive = false
                         self.warningMessage = "Chưa có quyền bắt âm thanh hệ thống (Screen Recording): \(startErr.localizedDescription)"
                     } else {
                         self.meetingAudioActive = true
+                        self.warningMessage = nil
                     }
                 }
             }
@@ -144,6 +166,7 @@ final class AudioCaptureManager: NSObject, ObservableObject {
     }
 
     private func stopSystemAudio() {
+        isStartingSystemAudio = false
         guard let stream = scStream else {
             meetingAudioActive = false
             meetingLevel = 0

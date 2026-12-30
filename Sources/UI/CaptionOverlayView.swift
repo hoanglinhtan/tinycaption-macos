@@ -86,7 +86,17 @@ struct CaptionOverlayView: View {
                         .foregroundColor(.yellow.opacity(0.95))
                         .lineLimit(2)
                     Spacer()
-                    Button("Mở Cài đặt Quyền") {
+                    Button("Cấp quyền") {
+                        audio.requestScreenAudioPermissionAndRetry()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11, weight: .semibold))
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.white.opacity(0.22)))
+                    .foregroundColor(.white)
+
+                    Button("Mở Cài đặt") {
                         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
                             NSWorkspace.shared.open(url)
                         }
@@ -95,7 +105,7 @@ struct CaptionOverlayView: View {
                     .font(.system(size: 11, weight: .semibold))
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(Color.white.opacity(0.16)))
+                    .background(Capsule().fill(Color.white.opacity(0.14)))
                     .foregroundColor(.white)
                 }
                 .padding(.horizontal, 10)

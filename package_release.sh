@@ -40,6 +40,10 @@ HƯỚNG DẪN CÀI ĐẶT TINYCAPTION (OFFLINE LIVE CAPTION CHO MACOS)
    - Screen & System Audio Recording: Bật cho TinyCaption để bắt âm thanh cuộc họp (Zoom / Meet / Teams).
      (Sau khi bật quyền này, thoát và mở lại TinyCaption 1 lần để có hiệu lực).
    - Microphone: Bật cho TinyCaption để bắt giọng nói của bạn.
+   - Lưu ý khi CẬP NHẬT phiên bản mới đè lên bản cũ: Nếu bạn đã bật quyền trước đó mà macOS hỏi lại,
+     hãy chạy lệnh sau trong Terminal để làm mới quyền cho bản mới rồi cấp lại 1 lần:
+       tccutil reset ScreenCapture com.local.tinycaption.macos
+       tccutil reset Microphone com.local.tinycaption.macos
 
 4. Phím tắt nhanh mọi lúc:
    - Option + Command + C (⌥⌘C) : Ẩn / Hiện khung phụ đề
